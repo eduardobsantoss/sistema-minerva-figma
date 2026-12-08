@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onUnmounted, ref } from 'vue';
-import { Search, XCircle, RefreshCw } from 'lucide-vue-next';
+import { Search, Upload, XCircle, RefreshCw } from 'lucide-vue-next';
 import type {
   CreditQueryLatest,
   HistoryItem,
@@ -57,8 +57,8 @@ const veioDoLote = ref(false);
 const loteRetornoId = ref<string | null>(null);
 const lotePanelRef = ref<{ reopen: (id: string) => void; currentId: () => string | null } | null>(null);
 const modoOpcoes = [
-  { key: 'unitaria', label: 'Uma consulta' },
-  { key: 'lote', label: 'Subir lista' },
+  { key: 'unitaria', label: 'Uma consulta', icon: Search },
+  { key: 'lote', label: 'Subir lista', icon: Upload },
 ];
 
 const documentInput = ref('');
@@ -234,6 +234,7 @@ async function loadDemoScenario(scenario: MockScenario) {
       :eyebrow="eyebrow"
       :loading="loading"
       :lote="permiteLote && modo === 'lote'"
+      :com-localizacao="permiteLote"
       :show-back="veioDoLote"
       :latest="modo === 'unitaria' && phase === 'completed' ? latest : null"
       @consult="handleConsult"

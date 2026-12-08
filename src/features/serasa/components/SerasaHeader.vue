@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { ArrowLeft, RefreshCw, Search } from 'lucide-vue-next';
 import type { CreditQueryLatest } from '../data/serasaTypes';
 import { queryStatusLabel, queryStatusTone } from '../data/serasaConstants';
@@ -7,6 +7,14 @@ import { formatDocument, formatDateTimeUtc, maskDocumentInput, onlyDigits } from
 import { CopyButton } from '@/features/risco/screens/detail-tabs/shared';
 import Alert from '@/components/feedback/Alert.vue';
 import AdminButton from '@/components/ui/AdminButton.vue';
+import AdminSelect from '@/components/ui/AdminSelect.vue';
+import ConsultaConjuntos from './ConsultaConjuntos.vue';
+import { CONJUNTO_IDS } from '../data/consultaConjuntos';
+
+const UF_OPTIONS = [
+  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG',
+  'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
+];
 
 const props = withDefaults(defineProps<{
   documentInput: string;
@@ -16,10 +24,12 @@ const props = withDefaults(defineProps<{
   title?: string;
   eyebrow?: string;
   showBack?: boolean;
+  comLocalizacao?: boolean;
 }>(), {
   title: 'Consultas',
   eyebrow: 'Risco',
   showBack: false,
+  comLocalizacao: false,
 });
 
 const emit = defineEmits<{
@@ -34,9 +44,15 @@ const localInput = computed({
   set: (v: string) => emit('update:documentInput', maskDocumentInput(v)),
 });
 
+const uf = ref('');
+const inscricaoEstadual = ref('');
+const conjuntos = ref<string[]>([...CONJUNTO_IDS]);
+
 const canConsult = computed(() => {
   const d = onlyDigits(props.documentInput);
-  return d.length === 11 || d.length === 14;
+  const documentoOk = d.length === 11 || d.length === 14;
+  if (!props.comLocalizacao) return documentoOk;
+  return documentoOk && uf.value !== '' && conjuntos.value.length > 0;
 });
 
 const statusTone = computed(() =>
@@ -93,8 +109,33 @@ const statusTone = computed(() =>
           @keyup.enter="canConsult && emit('consult')"
         />
       </div>
+      <template v-if="comLocalizacao">
+        <div style="width: 140px; flex-shrink: 0">
+          <label style="display: block; font-size: 10px; font-weight: var(--weight-bold); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px">
+            UF
+          </label>
+          <AdminSelect v-model="uf" :options="UF_OPTIONS" placeholder="Selecione" />
+        </div>
+        <div style="flex: 1; min-width: 180px">
+          <label for="inscricao-estadual" style="display: block; font-size: 10px; font-weight: var(--weight-bold); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px">
+            Inscrição estadual
+          </label>
+          <input
+            id="inscricao-estadual"
+            v-model="inscricaoEstadual"
+            class="consulta-input"
+            type="text"
+            placeholder="Opcional"
+            style="width: 100%; height: 40px; padding: 0 14px; border: 1px solid var(--border-default); border-radius: var(--radius-lg); font-size: var(--text-sm); color: var(--text-strong); background: var(--surface-card)"
+          />
+        </div>
+      </template>
       <AdminButton :icon="Search" :disabled="!canConsult || loading" @click="emit('consult')">Consultar</AdminButton>
       </div>
+      <p v-if="comLocalizacao" style="margin: 0; font-size: var(--text-xs); color: var(--text-muted)">
+        UF é obrigatória. Inscrição estadual pode ficar em branco.
+      </p>
+      <ConsultaConjuntos v-if="comLocalizacao" v-model="conjuntos" />
       <slot name="atalhos" />
     </div>
 
