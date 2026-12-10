@@ -183,6 +183,7 @@ export interface ParametrizacaoAutoatendimento {
   limiteOperacoesAutomaticas: number;
   taxaFee: number;
   taxaRisco: number;
+  operaComSeguroPrestamista: boolean;
   veiculosOperacao: VeiculoOperacao[];
 }
 
@@ -660,6 +661,7 @@ export function detalheGrupo(grupo: GrupoEmpresarial): DetalheGrupo {
         limiteOperacoesAutomaticas: grupo.limiteAutoatendimento,
         taxaFee: 0.35,
         taxaRisco: 0.55,
+        operaComSeguroPrestamista: false,
         veiculosOperacao: OPERACOES_VINCULAVEIS_SEED.filter((o) => o.grupoIds.includes(grupo.id)).map((o) => ({
           id: `vo-${o.id}`,
           veiculo: o.nome,
