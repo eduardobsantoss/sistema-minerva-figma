@@ -7,6 +7,7 @@ import Placeholder from './Placeholder.vue';
 import { FidcScreen, FidcSimuladorScreen, FidcRelatoriosScreen } from '@/features/fidc';
 import { CraScreen, CraSimuladorScreen, CraRelatoriosScreen } from '@/features/cra';
 import { SemiestruturadasScreen } from '@/features/semiestruturadas';
+import { FazendasScreen } from '@/features/confina';
 import {
   CobrancaScreen,
   TitulosHubScreen,
@@ -107,6 +108,9 @@ type View =
   | 'gerencial-relatorios'
   | 'passivo'
   | 'passivo-novo'
+  | 'confina'
+  | 'confina-cotacoes'
+  | 'confina-relatorios'
   | 'colab'
   | 'rel'
   | 'conf';
@@ -167,6 +171,9 @@ const titleMap: Record<View, string> = {
   'gerencial-relatorios': 'Relatórios',
   passivo: 'Passivo',
   'passivo-novo': 'Passivo',
+  confina: 'Fazendas',
+  'confina-cotacoes': 'Cotações',
+  'confina-relatorios': 'Relatórios',
   colab: 'Colaboradores',
   rel: 'Relatórios',
   conf: 'Configurações',
@@ -185,7 +192,7 @@ const VALID_VIEWS = new Set<View>([
   'monitoramento', 'monitoramento-estoque',
   'sentinela', 'sentinela-credito', 'sentinela-cedente', 'sentinela-sacado', 'sentinela-carteira', 'sentinela-relatorios', 'sentinela-contraparte', 'sentinela-lote',
   'gerencial', 'gerencial-pos', 'gerencial-veiculos', 'gerencial-relatorios',
-  'passivo', 'passivo-novo', 'colab', 'rel', 'conf',
+  'passivo', 'passivo-novo', 'confina', 'confina-cotacoes', 'confina-relatorios', 'colab', 'rel', 'conf',
 ]);
 
 function normalizeView(key: string | null): View {
@@ -211,6 +218,7 @@ const openMenu = ref<string | null>((() => {
   if (v.startsWith('risco')) return 'risco';
   if (v.startsWith('solicitacoes')) return 'solicitacoes';
   if (v.startsWith('cras')) return 'cras';
+  if (v.startsWith('confina')) return 'confina';
   if (v.startsWith('fidcs')) return 'fidcs';
   if (v.startsWith('semiestruturadas')) return 'semiestruturadas';
   if (v.startsWith('ativos')) return 'ativos';
@@ -289,6 +297,9 @@ function handleModuleClick(title: string) {
   } else if (title === 'Sentinela') {
     view.value = 'sentinela';
     openMenu.value = 'sentinela';
+  } else if (title === 'Confina') {
+    view.value = 'confina';
+    openMenu.value = 'confina';
   } else if (title === 'Gerencial') {
     view.value = 'gerencial';
     openMenu.value = 'gerencial';
@@ -375,6 +386,7 @@ function handleModuleClick(title: string) {
           <!-- Passivo (antigo) — mantido para reaproveitar componentes
           <PassivoScreen v-else-if="view === 'passivo-antigo'" />
           -->
+          <FazendasScreen v-else-if="view === 'confina'" />
           <ConfiguracoesScreen v-else-if="view === 'conf'" />
           <Placeholder v-else :name="titleMap[view]" />
         </div>

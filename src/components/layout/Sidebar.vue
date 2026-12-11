@@ -37,7 +37,11 @@ import {
   Megaphone,
   Star,
   Warehouse,
+  Trees,
+  TrendingUp,
 } from "lucide-vue-next";
+// Lucide não tem celeiro; o ícone de Fazendas vem do Phosphor.
+import { PhBarn } from "@phosphor-icons/vue";
 import gciLogoMark from "@/assets/gci-logo-mark.png";
 import gciLogoFull from "@/assets/gci-logo-full.png";
 import Tooltip from "@/components/ui/Tooltip.vue";
@@ -141,6 +145,16 @@ const items: NavItem[] = [
   // Passivo (antigo) — oculto; componentes ainda em @/features/passivo
   // { key: "passivo-antigo", label: "Passivo (antigo)", icon: Database },
   { key: "passivo", label: "Passivo", icon: Banknote },
+  {
+    key: "confina",
+    label: "Confina",
+    icon: Trees,
+    children: [
+      { key: "confina", label: "Fazendas", icon: PhBarn },
+      { key: "confina-cotacoes", label: "Cotações", icon: TrendingUp },
+      { key: "confina-relatorios", label: "Relatórios", icon: BarChart3 },
+    ],
+  },
   {
     key: "risco",
     label: "Risco",
